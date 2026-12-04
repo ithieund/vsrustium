@@ -126,6 +126,22 @@ native/target/release/vsrustium
 
 `port/tools/package-app` (macOS) and `port/tools/package-linux` make the release app. How the work is tracked and checked: [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md). Community rules: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
+### Local macOS builds
+
+After the one-time setup above, use the script without flags for a debug preview:
+
+```sh
+./scripts/build_for_macos.sh
+```
+
+For an optimized release build, installation and launch, use `--install`:
+
+```sh
+./scripts/build_for_macos.sh --install
+```
+
+The script closes all running `vsrustium` processes before launching the selected build. `--install` packages and installs `VSRustium.app` in `/Applications`, then launches it; set `VSRUSTIUM_APPLICATIONS_DIR` to choose another install directory.
+
 ## License
 
 [Apache-2.0](LICENSE.txt): the port by Artur Rok, derived from VS Code by Microsoft, whose MIT notice [NOTICE.txt](NOTICE.txt) keeps. Third-party notices: VS Code's `ThirdPartyNotices.txt` in `upstream/`, which the packaged app ships with the licenses of the packages it adds.
