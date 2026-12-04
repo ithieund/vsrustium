@@ -84,6 +84,9 @@ pub fn install(cx: &mut App) {
             match menu_window(cx) {
                 Some(window) => update_menu_window(window, cx, |workbench, window, cx| workbench.run_menu_command(&id, window, cx)),
                 None if id == "workbench.action.quit" => cx.quit(),
+                None if id == "workbench.action.newWindow" => {
+                    crate::open_window_or_log(crate::WindowRequest::default(), cx);
+                }
                 None => {
                     let Ok(window) = crate::open_window(crate::WindowRequest::default(), cx) else { return };
                     let _ = window.update(cx, |workbench, window, cx| workbench.run_menu_command(&id, window, cx));
@@ -101,6 +104,23 @@ pub fn install(cx: &mut App) {
     cx.on_action(|_: &Hide, cx| cx.hide());
     cx.on_action(|_: &HideOthers, cx| cx.hide_other_apps());
     cx.on_action(|_: &ShowAll, cx| cx.unhide_other_apps());
+
+    // `src/vs/platform/menubar/electron-main/menubar.ts` `setApplicationMenu`: the Dock menu opens an empty window.
+    #[cfg(all(not(test), target_os = "macos"))]
+    cx.set_dock_menu(vec![
+        MenuItem::action(
+            native_label(&main_label("miNewWindow", "New &&Window")),
+            RunMenuCommand { id: "workbench.action.newWindow".into() },
+        ),
+        MenuItem::action(
+            crate::nls::localize_key(None, "Open Folder").into_owned(),
+            RunMenuCommand { id: "workbench.action.files.openFolder".into() },
+        ),
+        MenuItem::action(
+            crate::nls::localize_key(None, "Open Workspace").into_owned(),
+            RunMenuCommand { id: "workbench.action.openWorkspace".into() },
+        ),
+    ]);
 }
 
 /// The window menu actions go to: the active workbench or editor window, else the frontmost workbench window, else
