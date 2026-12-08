@@ -2080,11 +2080,7 @@ impl Workbench {
                 let shift = (segment.start_x(&layout) - segment.indent as f32) * char_width;
                 let collapsed = fold_starts.get(&index).copied().filter(|_| segment.first);
                 // lineNumbers.ts marks only the primary cursor's line active.
-                let number = div()
-                    .w(px(metrics.line_numbers_width))
-                    .flex_none()
-                    .text_right()
-                    .whitespace_nowrap()
+                let number = line_number_column(metrics.line_numbers_width)
                     .text_color(if index == primary_line { colors.active_number } else { colors.number })
                     // lineNumbers.css `.relative-current-line-number`: the cursor's line number aligns left.
                     .when(metrics.line_numbers == LineNumbers::Relative && index == primary_line, |number| number.text_left())
@@ -3223,6 +3219,11 @@ fn is_comment_input(editor: &OpenEditor) -> bool {
     editor.document().scheme == super::comments::INPUT_SCHEME
 }
 
+/// The right-aligned line number column. nowrap: the rounded width can be a fraction of a pixel narrower than the number.
+fn line_number_column(width: f32) -> Div {
+    div().w(px(width)).flex_none().text_right().whitespace_nowrap()
+}
+
 /// lineNumbers.ts `_getLineRenderLineNumber` for the zero-based `line` with the primary cursor on `cursor_line`.
 fn line_number_label(render: LineNumbers, line: usize, cursor_line: usize, line_count: usize) -> Option<String> {
     let number = line + 1;
@@ -3655,6 +3656,14 @@ mod tests {
             (editor.model_id, editor.view_line(1), editor.view_line(3))
         });
         (dir, cx, model_id, wrapped, blank)
+    }
+
+    /// editorOptions.ts rounds the gutter to `Math.round(digits * maxDigitWidth)`, so 10000 at Menlo 12 (36.12px) is wider
+    /// than its 36px column; CSS never breaks a number, GPUI wraps at a glyph unless the column is nowrap.
+    #[test]
+    fn a_line_number_column_never_wraps() {
+        let mut column = super::line_number_column(36.);
+        assert_eq!(gpui::Styled::text_style(&mut column).white_space, Some(gpui::WhiteSpace::Nowrap));
     }
 
     fn indent_guide(model_id: u32, view_line: usize, level: usize, cx: &mut VisualTestContext) -> Option<gpui::Bounds<gpui::Pixels>> {

@@ -1214,7 +1214,7 @@ impl Workbench {
             .h(px(metrics.line_height))
             .flex()
             .child(div().w(px(metrics.glyph_margin_width())).flex_none())
-            .child(div().w(px(metrics.line_numbers_width)).flex_none().text_right().whitespace_nowrap().text_color(self.color("editorLineNumber.foreground")).child((index + 1).to_string()))
+            .child(super::line_number_column(metrics.line_numbers_width).text_color(self.color("editorLineNumber.foreground")).child((index + 1).to_string()))
             .child(content)
     }
 }
