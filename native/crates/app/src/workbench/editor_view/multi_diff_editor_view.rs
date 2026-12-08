@@ -1496,7 +1496,7 @@ impl Workbench {
 
     /// The inline original line number column left of the modified editor (`diffEditor.hideOriginalLineNumbers: false`).
     fn multi_diff_original_number(&self, line: Option<usize>, metrics: EditorMetrics) -> Div {
-        let column = div().w(px(metrics.line_numbers_width)).h(px(metrics.line_height)).flex_none().text_right().text_size(px(metrics.font_size)).line_height(px(metrics.line_height));
+        let column = div().w(px(metrics.line_numbers_width)).h(px(metrics.line_height)).flex_none().text_right().whitespace_nowrap().text_size(px(metrics.font_size)).line_height(px(metrics.line_height));
         div().flex().child(column.bg(self.color("editor.background")).text_color(self.color("editorLineNumber.foreground")).children(line.map(|line| (line + 1).to_string())))
     }
 
@@ -1540,7 +1540,7 @@ impl Workbench {
             .text_color(self.color("editor.foreground"))
             .bg(self.color("editor.background"))
             .when(change.is_some(), |row| row.children(self.margin_background(side, content_left)))
-            .child(div().w(px(number_width)).flex_none().text_right().text_color(self.color("editorLineNumber.foreground")).when(original_number, |lane| lane.child(line_number.to_string())))
+            .child(div().w(px(number_width)).flex_none().text_right().whitespace_nowrap().text_color(self.color("editorLineNumber.foreground")).when(original_number, |lane| lane.child(line_number.to_string())))
             .child(div().w(px(metrics.glyph_margin_width() + metrics.line_numbers_width)).flex_none())
             .child(div().w(px(decorations_width)).flex_none().when(change.is_some() && self.diff_render_indicators(), |lane| lane.child(self.diff_sign(side, metrics))))
             .child(content)

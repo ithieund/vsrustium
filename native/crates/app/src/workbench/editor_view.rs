@@ -1200,7 +1200,7 @@ impl Workbench {
         // walkThroughPart.ts `getEditorOptions`: lineNumbersMinChars 1.
         if editor.document().scheme == super::walkthrough_part::SNIPPET_SCHEME && metrics.line_numbers != LineNumbers::Off {
             let digits = editor.document().lines.len().to_string().len();
-            metrics.line_numbers_width = (metrics.line_numbers_width / LINE_NUMBERS_MIN_CHARS.max(digits) as f32 * digits as f32).round();
+            metrics.line_numbers_width = (metrics.line_numbers_width / LINE_NUMBERS_MIN_CHARS.max(digits) as f32 * digits as f32).ceil();
         }
         metrics
     }
@@ -2080,6 +2080,7 @@ impl Workbench {
                     .w(px(metrics.line_numbers_width))
                     .flex_none()
                     .text_right()
+                    .whitespace_nowrap()
                     .text_color(if index == primary_line { colors.active_number } else { colors.number })
                     // lineNumbers.css `.relative-current-line-number`: the cursor's line number aligns left.
                     .when(metrics.line_numbers == LineNumbers::Relative && index == primary_line, |number| number.text_left())
@@ -3258,7 +3259,7 @@ impl EditorMetrics {
         let full_width_advance = f32::from(text_system.shape_line(full_width.into(), px(font_size), &[run], None).width);
         crate::editor::set_full_width_columns(full_width_advance / advance('x'));
         let digits = if line_numbers == LineNumbers::Off { 0 } else { line_count.to_string().len().max(min_chars) };
-        EditorMetrics { font_size, line_height, char_width: advance('x'), line_numbers, line_numbers_width: (digits as f32 * max_digit_width).round(), decorations_width: DECORATIONS_WIDTH, glyph_margin: true }
+        EditorMetrics { font_size, line_height, char_width: advance('x'), line_numbers, line_numbers_width: (digits as f32 * max_digit_width).ceil(), decorations_width: DECORATIONS_WIDTH, glyph_margin: true }
     }
 }
 
