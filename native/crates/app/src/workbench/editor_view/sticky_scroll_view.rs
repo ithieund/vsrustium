@@ -141,7 +141,7 @@ impl Workbench {
                 .on_hover(cx.listener(move |workbench, is_hovered: &bool, _, cx| hovered(workbench, is_hovered, cx)))
                 .on_mouse_move(cx.listener(move |workbench, event: &MouseMoveEvent, _, cx| workbench.show_sticky_end(index, event.modifiers.shift, cx)))
                 .on_click(cx.listener(move |workbench, event: &ClickEvent, window, cx| workbench.click_sticky_line(end_line, None, event, window, cx)))
-                .child(div().absolute().left(px(metrics.glyph_margin_width())).w(px(metrics.line_numbers_width)).text_right().child(line.to_string()));
+                .child(div().absolute().left(px(metrics.glyph_margin_width())).w(px(metrics.line_numbers_width)).text_right().whitespace_nowrap().child(line.to_string()));
             if let Some(collapsed) = collapsed {
                 // StickyFoldingIcon.setVisible: a collapsed icon always shows, an expanded one while over the gutter.
                 let opacity = if collapsed { 1. } else { fold_icon_opacity };

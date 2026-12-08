@@ -2084,6 +2084,7 @@ impl Workbench {
                     .w(px(metrics.line_numbers_width))
                     .flex_none()
                     .text_right()
+                    .whitespace_nowrap()
                     .text_color(if index == primary_line { colors.active_number } else { colors.number })
                     // lineNumbers.css `.relative-current-line-number`: the cursor's line number aligns left.
                     .when(metrics.line_numbers == LineNumbers::Relative && index == primary_line, |number| number.text_left())
